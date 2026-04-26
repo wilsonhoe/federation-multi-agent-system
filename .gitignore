@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test files
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Database
+*.db
+*-wal
+*-shm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Signal files (runtime, not source)
+signals/
+
+# Task state (runtime)
+task-state.json
+
+# Credentials
+*.env
+credentials.json
