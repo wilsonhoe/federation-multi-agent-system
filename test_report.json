@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-05-02T10:18:10.140028",
+  "tests": {
+    "service_claude-federation": "PASS",
+    "service_openclaw-federation": "PASS",
+    "service_hermes-federation": "PASS",
+    "db_bus": "PASS",
+    "db_agents": "PASS",
+    "bridge_claude_code": "PASS",
+    "bridge_openclaw": "PASS",
+    "bridge_hermes": "PASS",
+    "comm_claude-code_to_lisa": "PASS",
+    "comm_claude-code_to_hermes": "PASS",
+    "comm_hermes_to_lisa": "PASS",
+    "comm_lisa_to_claude-code": "PASS",
+    "comm_ubuntu_to_coordinator": "PASS",
+    "receipt_lisa": "PASS",
+    "receipt_hermes": "PASS",
+    "receipt_claude-code": "PASS",
+    "receipt_ubuntu": "PASS",
+    "broadcast": "PASS",
+    "broadcast_receipt": "PASS",
+    "bus_publish": "FAIL: Envelope.__init__() missing 2 required positional arguments: 'id' and 'timestamp'",
+    "signal_create": "PASS",
+    "signal_cleanup": "PASS"
+  },
+  "summary": {
+    "passed": 21,
+    "failed": 1,
+    "warnings": 0
+  }
+}

@@ -46,6 +46,11 @@ class HealthReporter:
         metrics: Optional[Dict[str, float]] = None,
     ) -> None:
         """Report health metrics for a system/agent."""
+        # Normalize status to valid constraint values
+        valid_statuses = {"active", "idle", "busy", "error"}
+        if status not in valid_statuses:
+            status = "error"
+
         conn = self._get_connection()
         try:
             cursor = conn.cursor()

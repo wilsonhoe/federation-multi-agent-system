@@ -21,7 +21,8 @@ class OpenClawAdapter(BaseAdapter):
     OpenClaw federation adapter.
 
     OpenClaw is the multi-agent coordinator in the federation.
-    It manages Lisa (CEO), Kael (Ops), Nyx (Research), William (Technical).
+    It manages Lisa (CEO), Kael (Ops), Nyx (Research).
+    William (Technical) now runs on Hermes.
     """
 
     def __init__(
@@ -38,11 +39,11 @@ class OpenClawAdapter(BaseAdapter):
         self._poll_thread: Optional[threading.Thread] = None
 
         # OpenClaw agent capabilities mapping
+        # NOTE: William now runs on Hermes, not OpenClaw
         self.agent_capabilities = {
             "lisa": ["messaging", "discord", "content", "social"],
             "kael": ["deployment", "devops", "monitoring"],
             "nyx": ["research", "web_search", "intelligence"],
-            "william": ["code", "analytics", "technical"],
             "ubuntu": ["system", "orchestration", "maintenance"],
             "coordinator": ["routing", "coordination"],
         }
@@ -53,7 +54,6 @@ class OpenClawAdapter(BaseAdapter):
             "lisa": self.bridge_dir / "LISA_EXECUTION_STATUS.md",
             "kael": self.bridge_dir / "KAEL_EXECUTION_STATUS.md",
             "nyx": self.bridge_dir / "NYX_EXECUTION_STATUS.md",
-            "william": self.bridge_dir / "WILLIAM_EXECUTION_STATUS.md",
         }
 
     def publish(self, envelope: Envelope) -> str:
@@ -92,9 +92,9 @@ class OpenClawAdapter(BaseAdapter):
                 # Check if stale (>1 hour old)
                 mtime = status_file.stat().st_mtime
                 age_hours = (time.time() - mtime) / 3600
-                agent_status[agent_name] = "active" if age_hours < 1 else "stale"
+                agent_status[agent_name] = "active" if age_hours < 1 else "error"
             else:
-                agent_status[agent_name] = "offline"
+                agent_status[agent_name] = "error"
 
         return {
             "system": "openclaw",
@@ -106,7 +106,7 @@ class OpenClawAdapter(BaseAdapter):
         """Get status of an agent from bridge files."""
         status_file = self.status_files.get(agent_name)
         if not status_file or not status_file.exists():
-            return "offline"
+            return "error"
 
         mtime = status_file.stat().st_mtime
         age_hours = (time.time() - mtime) / 3600
@@ -116,7 +116,7 @@ class OpenClawAdapter(BaseAdapter):
         elif age_hours < 1:
             return "idle"
         else:
-            return "stale"
+            return "error"
 
     def report_health(self) -> None:
         """Report OpenClaw health metrics to the federation."""
@@ -168,9 +168,8 @@ class OpenClawAdapter(BaseAdapter):
         print(f"OpenClaw received: {envelope.task_type} from {envelope.source_system}/{envelope.source_agent}")
 
         # Route based on task type
-        if envelope.task_type == "code_review":
-            self._route_to_agent(envelope, "william")
-        elif envelope.task_type == "research":
+        # NOTE: code_review now goes to Hermes (William), not OpenClaw
+        if envelope.task_type == "research":
             self._route_to_agent(envelope, "nyx")
         elif envelope.task_type == "deploy":
             self._route_to_agent(envelope, "kael")
@@ -187,14 +186,22 @@ class OpenClawAdapter(BaseAdapter):
 
         status_file.parent.mkdir(parents=True, exist_ok=True)
 
-        # Write task event to bridge file
+        # Write task event in OpenClaw bridge format
         with open(status_file, "a") as f:
             f.write(f"\n## [{time.strftime('%Y-%m-%dT%H:%M:%S')}] Task Event — {envelope.id}\n")
             f.write(f"**Agent:** {agent_name.upper()}\n")
             f.write(f"**Status:** pending_verification\n")
             f.write(f"**Source:** {envelope.source_system}/{envelope.source_agent}\n")
             f.write(f"**Task:** {envelope.task_type}\n")
+            if envelope.task_priority:
+                f.write(f"**Priority:** {envelope.task_priority}\n")
             f.write(f"**Payload:** {json.dumps(envelope.task_payload)[:200]}\n")
+            # Add evidence placeholder (will be filled during verification)
+            f.write(f"**Evidence:**\n")
+            f.write(f"- [ ] Task received and queued\n")
+            # Add verification section placeholder
+            f.write(f"**Evidence:**\n")
+            f.write(f"- [ ] Task received and queued\n")
 
     def test_connection(self) -> bool:
         """Test connection to the federation bus."""

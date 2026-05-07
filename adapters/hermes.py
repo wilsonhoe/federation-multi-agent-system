@@ -21,6 +21,7 @@ class HermesAdapter(BaseAdapter):
 
     Hermes is the gateway/memory hub in the federation.
     It handles multi-channel messaging, provides memory abstraction, session search.
+    William (Technical/Coder/Tester) runs under Hermes.
     """
 
     def __init__(
@@ -36,15 +37,11 @@ class HermesAdapter(BaseAdapter):
         self._stop_event = threading.Event()
         self._poll_thread: Optional[threading.Thread] = None
 
-        # Hermes agent capabilities
-        self.agent_capabilities = [
-            "messaging",
-            "gateway",
-            "memory",
-            "search",
-            "web_search",
-            "model_routing",
-        ]
+        # Hermes agent capabilities mapping
+        self.agent_capabilities = {
+            "hermes": ["messaging", "gateway", "memory", "search", "web_search", "model_routing"],
+            "william": ["code", "testing", "analytics", "technical", "code_review", "quality_assurance"],
+        }
 
     def publish(self, envelope: Envelope) -> str:
         """Publish a message to the federation bus."""
@@ -64,16 +61,21 @@ class HermesAdapter(BaseAdapter):
 
     def register_all_agents(self) -> None:
         """Register Hermes agents in the federation directory."""
-        agent = Agent(
-            system="hermes",
-            name="hermes",
-            capabilities=self.agent_capabilities,
-            status="active",
-        )
-        self.agent_dir.register(agent)
+        for agent_name, capabilities in self.agent_capabilities.items():
+            agent = Agent(
+                system="hermes",
+                name=agent_name,
+                capabilities=capabilities,
+                status="active",
+            )
+            self.agent_dir.register(agent)
 
     def get_health(self) -> dict:
-        """Get Hermes health status."""
+        """Get Hermes health status (returns hermes gateway agent)."""
+        return self.get_health_for_agent("hermes")
+
+    def get_health_for_agent(self, agent_name: str) -> dict:
+        """Get health status for a specific Hermes agent."""
         # Check if Hermes state DB exists and is recent
         state_db_path = os.path.expanduser("~/.hermes/state.db")
         if os.path.exists(state_db_path):
@@ -81,24 +83,25 @@ class HermesAdapter(BaseAdapter):
             age_minutes = (time.time() - mtime) / 60
             status = "active" if age_minutes < 5 else "idle"
         else:
-            status = "unknown"
+            status = "error"
 
         return {
             "system": "hermes",
-            "agent": "hermes",
+            "agent": agent_name,
             "status": status,
             "timestamp": time.time(),
         }
 
     def report_health(self) -> None:
-        """Report Hermes health metrics to the federation."""
-        health = self.get_health()
-        self.health_reporter.report(
-            system="hermes",
-            agent="hermes",
-            status=health["status"],
-            load=0.2,
-        )
+        """Report Hermes health metrics for all agents."""
+        for agent_name in self.agent_capabilities.keys():
+            health = self.get_health_for_agent(agent_name)
+            self.health_reporter.report(
+                system="hermes",
+                agent=agent_name,
+                status=health["status"],
+                load=0.2,
+            )
 
     def start_polling(self) -> None:
         """Start polling for federation messages."""

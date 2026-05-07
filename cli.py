@@ -62,7 +62,9 @@ def cmd_acknowledge(args):
 
 def cmd_health(args):
     """Get health status."""
-    reporter = HealthReporter()
+    # Match the vcv_registry.db path used by daemon_runner adapters
+    db_path = os.path.expanduser("~/.claude/federation/vcv_registry.db")
+    reporter = HealthReporter(db_path)
     if args.system:
         health = reporter.get_health(args.system)
         print(f"Health for {args.system}:")
